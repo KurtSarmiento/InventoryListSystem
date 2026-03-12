@@ -18,6 +18,7 @@ namespace InventoryListSystem.Controllers
             int? userId = HttpContext.Session.GetInt32("UserId");
             //CODE SNIPPET FOR PAGINATION
             int pageSize = 10;
+            userId = 1;
 
             var items = _inventoryRepository.GetItemsByUser(userId.Value, search, page, pageSize);
 

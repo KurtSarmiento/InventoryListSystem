@@ -19,29 +19,33 @@ namespace InventoryListSystem.Controllers
             return View();
         }
 
+        public IActionResult Register()
+        {
+            return View();
+        }
+
         [HttpPost]
         public IActionResult Register(string username, string password)
         {
-            if (ModelState.IsValid)
+            try
             {
-                try
+                if (_userRepository.UsernameExists(username) == false)
                 {
-                    if (_userRepository.UsernameExists(username) == false)
+                    var user = new User
                     {
-                        var user = new User
-                        {
-                            Username = username,
-                            PasswordHash = password
-                        };
-                        _userRepository.AddUser(user);
-                        ViewBag.SuccessMessage = "User registered succesffully";
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ViewBag.ErrorMessage = ex.Message;
+                        Username = username,
+                        PasswordHash = password
+                    };
+
+                    _userRepository.AddUser(user);
+                    ViewBag.SuccessMessage = "User registered successfully";
                 }
             }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorMessage = ex.Message;
+            }
+
             return View();
         }
 
@@ -60,7 +64,7 @@ namespace InventoryListSystem.Controllers
                 if (res != null)
                 {
                     HttpContext.Session.SetInt32("UserId", res.Id);
-                    return RedirectToAction("Index");
+                    return RedirectToAction("Index", "Inventory");
                 }
             }
             else

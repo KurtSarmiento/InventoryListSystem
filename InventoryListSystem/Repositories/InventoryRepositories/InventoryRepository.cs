@@ -5,6 +5,12 @@ namespace InventoryListSystem.Repositories.InventoryRepositories
     public class InventoryRepository : IInventoryRepository
     {
         private readonly InventoryDbContext _context;
+
+        public InventoryRepository (InventoryDbContext context)
+        {
+            _context = context;
+        }
+
         public void AddItem(InventoryItem item)
         {
             _context.InventoryItems.Add(item);

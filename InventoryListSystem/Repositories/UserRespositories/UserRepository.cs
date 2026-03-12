@@ -1,11 +1,18 @@
 ﻿using InventoryListSystem.Models.Database;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace InventoryListSystem.Repositories.UserRespositories
 {
     public class UserRepository : IUserRepository
     {
         private readonly InventoryDbContext _context;
+
+        public UserRepository(InventoryDbContext context)
+        {
+            _context = context;
+        }
+
         public void AddUser(User user)
         {
             _context.Users.Add(user);
@@ -19,12 +26,15 @@ namespace InventoryListSystem.Repositories.UserRespositories
 
         public bool UsernameExists(string username)
         {
-            var user = _context.Users.FirstOrDefaultAsync(u => u.Username == username);
-            if (user != null)
+            var user = _context.Users.FirstOrDefault(u => u.Username == username);
+            if (user == null)
+            {
+                return false;
+            }
+            else
             {
                 return true;
             }
-            return false;
         }
 
         public User ValidateUser(string username, string passwordHash)
