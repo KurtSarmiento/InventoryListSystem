@@ -1,0 +1,35 @@
+﻿using InventoryListSystem.Models.Database;
+using Microsoft.EntityFrameworkCore;
+
+namespace InventoryListSystem.Repositories.UserRespositories
+{
+    public class UserRepository : IUserRepository
+    {
+        private readonly InventoryDbContext _context;
+        public void AddUser(User user)
+        {
+            _context.Users.Add(user);
+            _context.SaveChanges();
+        }
+
+        public User GetByUsername(string username)
+        {
+            return _context.Users.FirstOrDefault(u => u.Username == username);
+        }
+
+        public bool UsernameExists(string username)
+        {
+            var user = _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            if (user != null)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        public User ValidateUser(string username, string passwordHash)
+        {
+            return _context.Users.FirstOrDefault(u => u.Username == username && u.PasswordHash == passwordHash);
+        }
+    }
+}
