@@ -16,9 +16,10 @@ namespace InventoryListSystem.Controllers
         public IActionResult Index(string search, int page = 1)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
-            //CODE SNIPPET FOR PAGINATION
-            int pageSize = 10;
 
+            if (!userId.HasValue) return RedirectToAction("Login", "Account");
+
+            int pageSize = 10;
             var items = _inventoryRepository.GetItemsByUser(userId.Value, search, page, pageSize);
 
             ViewBag.TotalItems = _inventoryRepository.GetTotalItems(userId.Value, search);
@@ -33,6 +34,8 @@ namespace InventoryListSystem.Controllers
         public IActionResult Create(string itemName, int quantity, decimal price)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
+            if (!userId.HasValue) return RedirectToAction("Login", "Account");
+
             var newItem = new InventoryItem
             {
                 ItemName = itemName,
@@ -40,7 +43,10 @@ namespace InventoryListSystem.Controllers
                 Price = price,
                 UserId = userId.Value
             };
+
             _inventoryRepository.AddItem(newItem);
+
+            TempData["SuccessMessage"] = "Item added to inventory!";
             return RedirectToAction("Index");
         }
 
@@ -48,7 +54,19 @@ namespace InventoryListSystem.Controllers
         public IActionResult Delete(int id)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
-            _inventoryRepository.DeleteItem(id);
+            if (!userId.HasValue) return RedirectToAction("Login", "Account");
+
+            var item = _inventoryRepository.GetItemById(id);
+            if (item != null && item.UserId == userId.Value)
+            {
+                _inventoryRepository.DeleteItem(id);
+                TempData["SuccessMessage"] = "Item removed successfully.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Unauthorized action or item not found.";
+            }
+
             return RedirectToAction("Index");
         }
 
