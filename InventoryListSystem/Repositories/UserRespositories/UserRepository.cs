@@ -1,4 +1,5 @@
 ﻿using InventoryListSystem.Models.Database;
+using InventoryListSystem.Helpers;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
@@ -37,9 +38,14 @@ namespace InventoryListSystem.Repositories.UserRespositories
             }
         }
 
-        public User ValidateUser(string username, string passwordHash)
+        public User ValidateUser(string username, string password)
         {
-            return _context.Users.FirstOrDefault(u => u.Username == username && u.PasswordHash == passwordHash);
+            var user = _context.Users.FirstOrDefault(u => u.Username == username);
+            if (user == null) return null;
+
+            bool isValid = SecurityHelper.VerifyPassword(password, user.PasswordHash);
+
+            return isValid ? user : null;
         }
     }
 }

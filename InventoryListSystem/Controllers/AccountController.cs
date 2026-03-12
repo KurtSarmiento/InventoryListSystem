@@ -1,6 +1,7 @@
 ﻿using InventoryListSystem.Repositories.UserRespositories;
 using InventoryListSystem.Models.Database;
 using Microsoft.AspNetCore.Mvc;
+using InventoryListSystem.Helpers;
 using System.Security.Claims;
 
 namespace InventoryListSystem.Controllers
@@ -33,7 +34,14 @@ namespace InventoryListSystem.Controllers
                 return View();
             }
 
-            var user = new User { Username = username, PasswordHash = password };
+            string hashedPassword = SecurityHelper.HashPassword(password);
+
+            var user = new User
+            {
+                Username = username,
+                PasswordHash = hashedPassword
+            };
+
             _userRepository.AddUser(user);
             ViewBag.SuccessMessage = "Account created successfully!";
             return View();
@@ -47,21 +55,27 @@ namespace InventoryListSystem.Controllers
         [HttpPost]
         public IActionResult Login(string username, string password)
         {
-            var res = _userRepository.ValidateUser(username, password);
+            var user = _userRepository.GetByUsername(username);
 
-            if (res != null)
+            if (user != null)
             {
-                HttpContext.Session.SetInt32("UserId", res.Id);
-                return RedirectToAction("Index", "Inventory");
+                bool isValid = SecurityHelper.VerifyPassword(password, user.PasswordHash);
+
+                if (isValid)
+                {
+                    HttpContext.Session.SetInt32("UserId", user.Id);
+                    return RedirectToAction("Index", "Inventory");
+                }
             }
 
             ViewBag.ErrorMessage = "Invalid username or password.";
             return View();
         }
+
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Index", "Account");
+            return RedirectToAction("Login", "Account");
         }
     }
 }
