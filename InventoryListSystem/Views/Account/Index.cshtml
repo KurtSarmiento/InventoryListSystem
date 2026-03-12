@@ -2,15 +2,12 @@
     ViewData["Title"] = "Account Home";
 }
 
-<h2>Welcome to Inventory System</h2>
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold">Inventory System</h1>
+    <p class="lead text-muted mb-5">Manage your stock efficiently and securely.</p>
 
-<p>Please choose an option:</p>
-
-<ul>
-    <li>
-        <a asp-controller="Account" asp-action="Login">Login</a>
-    </li>
-    <li>
-        <a asp-controller="Account" asp-action="Register">Register</a>
-    </li>
-</ul>
+    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+        <a asp-action="Login" class="btn btn-primary btn-lg px-4 gap-3">Login</a>
+        <a asp-action="Register" class="btn btn-outline-secondary btn-lg px-4">Register</a>
+    </div>
+</div>

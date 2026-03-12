@@ -51,5 +51,11 @@ namespace InventoryListSystem.Controllers
             _inventoryRepository.DeleteItem(id);
             return RedirectToAction("Index");
         }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login", "Account");
+        }
     }
 }

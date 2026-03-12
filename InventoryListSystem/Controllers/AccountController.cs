@@ -27,25 +27,15 @@ namespace InventoryListSystem.Controllers
         [HttpPost]
         public IActionResult Register(string username, string password)
         {
-            try
+            if (_userRepository.UsernameExists(username))
             {
-                if (_userRepository.UsernameExists(username) == false)
-                {
-                    var user = new User
-                    {
-                        Username = username,
-                        PasswordHash = password
-                    };
-
-                    _userRepository.AddUser(user);
-                    ViewBag.SuccessMessage = "User registered successfully";
-                }
-            }
-            catch (Exception ex)
-            {
-                ViewBag.ErrorMessage = ex.Message;
+                ViewBag.ErrorMessage = "That username is already taken!";
+                return View();
             }
 
+            var user = new User { Username = username, PasswordHash = password };
+            _userRepository.AddUser(user);
+            ViewBag.SuccessMessage = "Account created successfully!";
             return View();
         }
 
@@ -57,27 +47,21 @@ namespace InventoryListSystem.Controllers
         [HttpPost]
         public IActionResult Login(string username, string password)
         {
-            if (ModelState.IsValid)
-            {
-                var res = _userRepository.ValidateUser(username, password);
+            var res = _userRepository.ValidateUser(username, password);
 
-                if (res != null)
-                {
-                    HttpContext.Session.SetInt32("UserId", res.Id);
-                    return RedirectToAction("Index", "Inventory");
-                }
-            }
-            else
+            if (res != null)
             {
-                ViewBag.Error = "Username & Password does not match";
-                return View(_userRepository.GetByUsername(username));
+                HttpContext.Session.SetInt32("UserId", res.Id);
+                return RedirectToAction("Index", "Inventory");
             }
+
+            ViewBag.ErrorMessage = "Invalid username or password.";
             return View();
         }
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Index", "Account");
         }
     }
 }
